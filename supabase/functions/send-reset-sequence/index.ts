@@ -470,20 +470,21 @@ const SEQUENCE: EmailDef[] = [
             `Das ziehen die wenigsten durch. Du kennst jetzt deinen Startpunkt, deine Stellschrauben und dein Wochengerüst. Die ehrliche Frage ist: Was passiert in den nächsten Wochen, wenn der Alltag zurückkommt?`
           ),
           body(
-            `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach — und dafür gibt es zwei Wege. Beide bauen auf deinen 7 Tagen auf, keiner fängt bei null an.`
+            `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach — wenn aus den 7 Tagen ein Alltag wird. Genau dafür bauen wir gerade CALI.`
           ),
           divider(),
           caliFeature(
-            "Weg 1 — selbstständig mit CALI",
+            "Dein nächster Schritt: CALI",
             `CALI ist dein Begleiter in der CALINESS App: täglich Klarheit, Struktur und ein Coach in der Tasche. Dein Reset-Profil wird zum lebenden Dashboard — Plan, Auswertung und Fortschritt, jede Woche neu justiert. Start im Dezember, wer auf der Liste steht, bekommt den Gründerpreis.`
           ),
           cta("Frühzugang zur App sichern", APP_TRIAL_URL),
           divider(),
-          body(`<strong>Weg 2 — begleitet mit dem Coaching</strong>`),
+          // Coaching bewusst zurückgestuft (wie auf der Reset-Seite): kein
+          // gleichwertiger zweiter Weg mehr, sondern ein ruhiger Textlink für
+          // die, die nicht bis Dezember warten wollen.
           body(
-            `Für Menschen, die persönliche Strategie, Accountability und individuelle Umsetzung wollen. In einem kostenlosen Strategiegespräch (30 Min) schauen David & Sarah sich dein Ergebnis an und bauen mit dir einen konkreten Plan.`
+            `<span style="font-size:13px;color:${C.muted};">Du willst nicht bis Dezember warten? David &amp; Sarah begleiten pro Zeitraum nur wenige Leute persönlich — <a href="${COACHING_URL}" target="_blank" style="color:${C.accent};text-decoration:underline;">hier kannst du ein Gespräch anfragen</a>.</span>`
           ),
-          cta("Strategiegespräch buchen", COACHING_URL),
           divider(),
           body(
             `<span style="font-size:13px;color:${C.muted};">Kein Druck. Wenn der Reset dir gereicht hat, ist das völlig okay — du hast echt etwas über deinen Körper gelernt. Das gehört dir, egal wie es weitergeht.</span>`
