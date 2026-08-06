@@ -33,8 +33,12 @@ const IMPRESSUM_URL = "https://caliness-academy.de/impressum";
 const DATENSCHUTZ_URL = "https://caliness-academy.de/datenschutz";
 // Mail-Bilder über jsDelivr (GitHub-CDN, fester Commit) — unabhängig vom Lovable-Deploy,
 // damit Logo + Coach-Avatare immer laden (Repo ist öffentlich). Commit-Pin = unveränderlich.
-const IMG_CDN = "https://cdn.jsdelivr.net/gh/ElPolako437/life-score-labs@9797251/public/images";
+// Commit-Pin: muss auf einen Stand zeigen, der ALLE hier genutzten Bilder enthält
+// (Logo, David/Sarah, CALI). jsDelivr cached pro Commit — Pin nach Bild-Änderungen
+// hochziehen, sonst liefert das CDN 404.
+const IMG_CDN = "https://cdn.jsdelivr.net/gh/ElPolako437/life-score-labs@af21ce6/public/images";
 const LOGO_URL = `${IMG_CDN}/caliness-logo-dark.png`;
+const CALI_URL = `${IMG_CDN}/cali/cali-head.png`;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -182,6 +186,35 @@ function cta(label: string, url: string): string {
     </td></tr></table>`;
 }
 
+/**
+ * CALI neben einem Text — dezent, für beiläufige App-Erwähnungen im Fließtext.
+ * Tabellen-Layout, damit es auch in Outlook sauber sitzt.
+ */
+function caliNote(text: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px;">
+    <tr>
+      <td width="52" valign="middle">
+        <img src="${CALI_URL}" width="44" alt="CALI" style="display:block;width:44px;max-width:44px;height:auto;border:0;outline:none;text-decoration:none;" />
+      </td>
+      <td valign="middle" style="padding-left:12px;font-family:${C.font};font-size:13px;color:${C.muted};line-height:1.6;">${text}</td>
+    </tr>
+  </table>`;
+}
+
+/**
+ * CALI prominent — für den App-Block, wo die App der beworbene nächste Schritt ist.
+ * Bild über der Überschrift, mittig, mit weichem Rahmen.
+ */
+function caliFeature(title: string, text: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${C.surface}" style="background:${C.surface};border:1px solid ${C.borderAccent};border-radius:16px;margin:0 0 8px;">
+    <tr><td align="center" style="padding:22px 22px 20px;">
+      <img src="${CALI_URL}" width="96" alt="CALI, dein Begleiter in der CALINESS App" style="display:block;width:96px;max-width:96px;height:auto;border:0;outline:none;text-decoration:none;margin:0 auto 12px;" />
+      <p style="font-family:${C.font};font-size:17px;font-weight:700;color:${C.text};margin:0 0 8px;letter-spacing:-0.2px;">${title}</p>
+      <p style="font-family:${C.font};font-size:14px;color:${C.textSec};margin:0;line-height:1.65;">${text}</p>
+    </td></tr>
+  </table>`;
+}
+
 function checkRow(text: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:11px;">
     <tr>
@@ -314,8 +347,8 @@ const SEQUENCE: EmailDef[] = [
           checkRow("Eine proteinreiche Option vorbereiten, die du magst und im Haus hast."),
           cta("Tag 2 im Reset öffnen", `${RESET_URL}/day/2`),
           divider(),
-          body(
-            `<span style="font-size:13px;color:${C.muted};">In der <strong>CALINESS App</strong> kommen diese Vorschläge täglich automatisch — abgestimmt auf das, was du magst. Aber dazu später mehr.</span>`
+          caliNote(
+            `Das ist <strong style="color:${C.textSec};">CALI</strong>. In der <strong style="color:${C.textSec};">CALINESS App</strong> kommen diese Vorschläge täglich automatisch — abgestimmt auf das, was du magst. Aber dazu später mehr.`
           ),
         ].join(""),
         unsub
@@ -440,9 +473,9 @@ const SEQUENCE: EmailDef[] = [
             `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach — und dafür gibt es zwei Wege. Beide bauen auf deinen 7 Tagen auf, keiner fängt bei null an.`
           ),
           divider(),
-          body(`<strong>Weg 1 — selbstständig mit der CALINESS App</strong>`),
-          body(
-            `Für Selbststarter, die täglich Klarheit, Struktur und einen KI-Coach in der Tasche wollen. Dein Reset-Profil wird zum lebenden Dashboard — Plan, Auswertung und Fortschritt, jede Woche neu justiert.`
+          caliFeature(
+            "Weg 1 — selbstständig mit CALI",
+            `CALI ist dein Begleiter in der CALINESS App: täglich Klarheit, Struktur und ein Coach in der Tasche. Dein Reset-Profil wird zum lebenden Dashboard — Plan, Auswertung und Fortschritt, jede Woche neu justiert. Start im Dezember, wer auf der Liste steht, bekommt den Gründerpreis.`
           ),
           cta("Frühzugang zur App sichern", APP_TRIAL_URL),
           divider(),
