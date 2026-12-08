@@ -317,21 +317,25 @@ const handler = async (req: Request): Promise<Response> => {
     // hier holt sie den serverseitig erfassten Stand zurück. found=false, wenn es
     // noch keinen echten Fortschritt gibt (dann normaler Neu-Nutzer-Flow).
     if (step === "restore") {
-      const [{ data: part }, { data: profile }, { data: days }] = await Promise.all([
+      // Sicherheitsprüfung 08.12.2026: Wer nur die Adresse kennt, darf keine Gesundheitsdaten
+      // bekommen. Darum liefert restore nur noch den Ablauf (welche Tage erledigt, Bewertung),
+      // nie das Startprofil (Geschlecht, Alter, Größe, Gewicht, Kalorien), keine Tool-Ergebnisse
+      // und keine Freitexte. reconstructState() im Client überspringt fehlende Felder.
+      const [{ data: part }, { data: profileRow }, { data: days }] = await Promise.all([
         supabase.from("reset_participants")
           .select("vorname, ziel, last_day_reached, reset_status").eq("email", cleanEmail).maybeSingle(),
-        supabase.from("reset_profiles").select("*").eq("email", cleanEmail).maybeSingle(),
+        supabase.from("reset_profiles").select("email").eq("email", cleanEmail).maybeSingle(),
         supabase.from("reset_day_progress")
-          .select("day, rating, tool_result, completed_at, task_done, freetext").eq("email", cleanEmail).order("day"),
+          .select("day, rating, completed_at, task_done").eq("email", cleanEmail).order("day"),
       ]);
 
-      const hasProgress = !!profile || (Array.isArray(days) && days.some((d) => d.completed_at));
+      const hasProgress = !!profileRow || (Array.isArray(days) && days.some((d) => d.completed_at));
       if (!hasProgress) {
         return new Response(JSON.stringify({ found: false }), {
           status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
         });
       }
-      return new Response(JSON.stringify({ found: true, participant: part, profile, days: days ?? [] }), {
+      return new Response(JSON.stringify({ found: true, participant: part, profile: null, days: days ?? [] }), {
         status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }

@@ -552,7 +552,7 @@ async function sendIfNotSent(
     return false;
   }
 
-  const name = subscriber.name || "du";
+  const name = sauberName(subscriber.name) || "du";
   const unsubUrl = `${UNSUBSCRIBE_BASE}?action=unsubscribe&email=${encodeURIComponent(subscriber.email)}`;
   const subject = emailDef.subject(name);
   const html = emailDef.html(name, unsubUrl);
@@ -578,6 +578,18 @@ async function sendIfNotSent(
 // ═══════════════════════════════════════════════════════════════════════════
 // HANDLERS
 // ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Sicherheitsprüfung 08.12.2026: Der Name kommt ungeprüft vom Client und landet in Betreff
+ * und HTML der Mails. Erlaubt sind nur Buchstaben, Leerzeichen, Apostroph und Bindestrich (kein Punkt, sonst
+ * verlinken Mailprogramme Domainnamen),
+ * höchstens 40 Zeichen. So lassen sich weder HTML noch Links oder lange Lockvogel-Texte einschleusen.
+ */
+export function sauberName(roh: unknown): string | null {
+  if (typeof roh !== "string") return null;
+  const n = roh.normalize("NFC").replace(/[^\p{L}\p{M} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+  return n.length > 0 ? n : null;
+}
 
 async function handleSignup(
   supabase: ReturnType<typeof createClient>,
@@ -618,7 +630,7 @@ async function handleSignup(
   const { error: subErr } = await supabase
     .from("reset_subscribers")
     .upsert(
-      { email: cleanEmail, name: name?.trim() || null, source: keepSource },
+      { email: cleanEmail, name: sauberName(name), source: keepSource },
       { onConflict: "email" }
     );
 
@@ -746,21 +758,8 @@ serve(async (req: Request): Promise<Response> => {
       return handleCron(supabase);
     }
 
-    // Preview: send one specific mail to one explicit address (no idempotency log).
-    // Used to review the design; harmless since it only targets the given email.
-    if (body.trigger === "preview" && body.email) {
-      const def = SEQUENCE.find((e) => e.type === body.type) ?? SEQUENCE[0];
-      const name = (body.name || "David").trim();
-      const unsubUrl = `${UNSUBSCRIBE_BASE}?action=unsubscribe&email=${encodeURIComponent(body.email)}`;
-      const r = await sendViaBre({ email: body.email, name }, `[Preview] ${def.subject(name)}`, def.html(name, unsubUrl));
-      return new Response(
-        JSON.stringify({ success: !r.error, type: def.type, error: r.error ?? null }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
     return new Response(
-      JSON.stringify({ error: 'Unknown trigger. Use "reset_signup", "cron" or "preview".' }),
+      JSON.stringify({ error: 'Unknown trigger. Use "reset_signup" or "cron".' }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
