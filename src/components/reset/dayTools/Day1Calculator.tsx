@@ -110,7 +110,7 @@ export default function Day1Calculator() {
         </div>
 
         <SprintHint>
-          Das ist deine Startschätzung aus 6 Werten. In der CALINESS App wird daraus ab Dezember ein Plan, der sich jede Woche an deine echten Daten anpasst.
+          Das ist deine Startschätzung aus 6 Werten. In der App CALI trägst du ein, was du wirklich isst, und siehst, wie es zu deinem Ziel passt.
         </SprintHint>
 
         <button

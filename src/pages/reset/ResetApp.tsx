@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useReset } from '@/contexts/ResetContext';
@@ -6,43 +6,45 @@ import { track } from '@/lib/analytics';
 import { recordIntent } from '@/lib/resetBackend';
 import { Button } from '@/components/ui/button';
 import CaliMascot from '@/components/reset/CaliMascot';
-import { ArrowRight, Check, Activity, LineChart, Sparkles, CalendarClock } from 'lucide-react';
+import { ArrowRight, Sparkles, Users, UtensilsCrossed } from 'lucide-react';
 
-const APP_WAITLIST_URL = 'https://caliness-academy.de/app';
+// Dauerhafte Ladeadresse der App: iPhone in den App Store, Android zu Google Play, sobald die App
+// dort frei ist (bis dahin ein Hinweis). Das Ziel wird in der App-Website gepflegt.
+const APP_LADEN_URL = 'https://cali.caliness-academy.de/laden';
 
+// Nur, was die veröffentlichte App kann (Store-Eintrag, Version 1.0.4).
 const FEATURES = [
   {
-    icon: Activity,
-    title: 'Täglicher Check-in',
-    text: 'Jeden Morgen ein kurzer Puls — die App liest deine Daten und führt deinen Reset weiter, statt ihn enden zu lassen.',
-  },
-  {
     icon: Sparkles,
-    title: 'Dein KI-Longevity-Coach',
-    text: 'CALI denkt mit. Kein starrer Content, sondern Antworten, die sich an deinen Tag, deine Werte und dein Ziel anpassen.',
+    title: 'Dein KI-Coach',
+    text: 'Kurzer Check-in zu Schlaf, Energie und Belastung. Danach zeigt dir CALI deinen Schritt für heute und beantwortet deine Fragen.',
   },
   {
-    icon: LineChart,
-    title: 'Auswertung & Plan',
-    text: 'Dein Startprofil aus Tag 1 wird zum lebenden Dashboard. Fortschritt, Muster, nächster Schritt — jede Woche neu justiert.',
+    icon: UtensilsCrossed,
+    title: 'Essen einfach eintragen',
+    text: 'Per Foto, Sprache oder Barcode. CALI schätzt die Mahlzeit, du prüfst und bestätigst.',
+  },
+  {
+    icon: Users,
+    title: 'Gemeinsam dranbleiben',
+    text: 'Schritte-Challenges mit Freunden, als Wettkampf oder für ein gemeinsames Ziel.',
   },
 ];
 
 export default function ResetApp() {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const { name, goal, profile, email } = useReset();
-  const [joined, setJoined] = useState(false);
+  const { name, email } = useReset();
 
   useEffect(() => {
     track('app_path_viewed');
-  }, [goal]);
+  }, []);
 
-  const handleWaitlist = () => {
+  const handleLaden = () => {
     track('app_cta_clicked', { source: 'app_page' });
+    // Kennung bleibt, damit Server und Admin-Bereich sie weiter als App-Interesse zählen.
     recordIntent(email, 'app_waitlist');
-    window.open(APP_WAITLIST_URL, '_blank', 'noopener,noreferrer');
-    setJoined(true);
+    window.open(APP_LADEN_URL, '_blank', 'noopener,noreferrer');
   };
 
   const reveal = (i: number) =>
@@ -70,22 +72,12 @@ export default function ResetApp() {
             Selbstständig weiter
           </p>
           <h1 className="font-outfit text-3xl font-bold text-foreground leading-[1.1] tracking-tight mb-3 text-balance">
-            Die CALINESS App führt<br />deinen Reset jeden Tag weiter.
+            Mach mit CALI<br />nach dem Reset weiter.
           </h1>
           <p className="text-sm text-muted-foreground/80 leading-relaxed">
-            {name ? `${name}, der ` : 'Der '}Reset hat dir gezeigt, was funktioniert. Die App sorgt dafür, dass es nicht bei diesen 7 Tagen bleibt — als dein täglicher Longevity-Coach in der Tasche.
+            {name ? `${name}, der ` : 'Der '}Reset hat dir gezeigt, was funktioniert. CALI hilft dir, im Alltag dranzubleiben: beim Essen, bei der Bewegung, beim Schlaf und bei Stress.
           </p>
         </motion.div>
-
-        {/* Profile carry-over — ties free value to the app */}
-        {profile && (
-          <motion.div {...reveal(1)} className="mt-6 p-4 rounded-2xl border border-primary/20 bg-primary/5">
-            <p className="text-[10px] uppercase tracking-widest text-primary/70 font-semibold mb-1.5">Dein Reset wandert mit</p>
-            <p className="text-sm text-foreground/85 leading-snug">
-              Dein Startprofil <span className="tabular-nums font-medium text-foreground">{profile.calLow.toLocaleString('de-DE')}–{profile.calHigh.toLocaleString('de-DE')} kcal · {profile.proteinLow}–{profile.proteinHigh} g</span> ist dein Tag-0 in der App. Du fängst nicht bei null an.
-            </p>
-          </motion.div>
-        )}
 
         {/* Features */}
         <div className="mt-6 space-y-3">
@@ -94,7 +86,7 @@ export default function ResetApp() {
             return (
               <motion.div
                 key={f.title}
-                {...reveal(i + 2)}
+                {...reveal(i + 1)}
                 className="flex gap-3.5 p-4 rounded-2xl border border-border/40 bg-card/60"
               >
                 <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
@@ -109,9 +101,8 @@ export default function ResetApp() {
           })}
         </div>
 
-        {/* Waitlist status / CTA */}
-        <motion.div {...reveal(5)} className="mt-8">
-          {/* Launch-Block — CALI prominent, Dezember-Termin, Gründerpreis */}
+        {/* App laden */}
+        <motion.div {...reveal(4)} className="mt-8">
           <div className="rounded-2xl border border-primary/25 bg-primary/5 p-5 mb-5 text-center">
             <CaliMascot
               src="/images/cali/cali-waitlist.png"
@@ -120,41 +111,25 @@ export default function ResetApp() {
               style={{ filter: 'drop-shadow(0 8px 24px hsl(0 0% 0% / 0.4))' }}
             />
             <h2 className="font-outfit text-xl font-bold text-foreground mb-2">
-              CALI kommt im Dezember
+              CALI ist da
             </h2>
             <p className="text-sm text-muted-foreground/80 leading-relaxed">
-              CALINESS ist die App, die aus dem Reset einen Alltag macht. Start im Dezember.
-              Wer auf der Liste steht, bekommt den Gründerpreis — und schon vorher Beta-Zugang.
+              Die App ist kostenlos nutzbar. Wer mehr möchte, kann CALI Premium dazubuchen.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 justify-center mb-4 text-xs text-muted-foreground/60">
-            <CalendarClock className="w-3.5 h-3.5 text-primary/70" />
-            <span>Start im Dezember · Beta-Zugang vorab · Gründerpreis</span>
-          </div>
+          <Button
+            variant="premium"
+            size="lg"
+            className="w-full min-h-[52px] text-base gap-2"
+            onClick={handleLaden}
+          >
+            CALI kostenlos laden
+            <ArrowRight className="w-4 h-4" />
+          </Button>
 
-          {joined ? (
-            <div className="p-4 rounded-2xl border border-primary/30 bg-primary/5 text-center animate-fade-in">
-              <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center mx-auto mb-2">
-                <Check className="w-5 h-5 text-primary" />
-              </div>
-              <p className="text-sm font-semibold text-foreground">Du bist beim Early Access dabei.</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">Wir melden uns, sobald die App für dich bereit ist — du gehörst zu den Ersten.</p>
-            </div>
-          ) : (
-            <Button
-              variant="premium"
-              size="lg"
-              className="w-full min-h-[52px] text-base gap-2"
-              onClick={handleWaitlist}
-            >
-              Frühzugang sichern
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          )}
-
-          <p className="text-xs text-muted-foreground/40 text-center mt-3">
-            Kostenloser Early Access · keine Verpflichtung
+          <p className="text-xs text-muted-foreground/60 text-center mt-3 leading-relaxed">
+            Aktuell fürs iPhone, Android ist in Arbeit. Deine Werte aus dem Reset werden nicht übernommen. Dein Ziel legst du in der App neu mit CALI fest.
           </p>
         </motion.div>
 
