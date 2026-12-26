@@ -1,7 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // REGISTER RESET PARTICIPANT
-// Schritt 1: DB upsert + Resend Audience
-// Schritt 2: DB whatsapp update + ManyChat findByPhone → sendFlow
+// Anmeldung (DB + Resend Audience), Tagesfortschritt, Ereignisse, Wiederherstellen.
+//
+// Datenschutz: Körperdaten, Ziel, Hürde, Selbsteinschätzungen, Ergebnisse der
+// Tagesaufgaben, Notizen und Handynummern werden NICHT angenommen. Die Website
+// sendet sie nicht mehr. Ältere, noch offene Seiten senden sie weiter, darum
+// verwirft auch der Server sie. So verspricht es /datenschutz.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
@@ -10,8 +14,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const RESEND_API_KEY            = Deno.env.get("RESEND_API_KEY") as string;
 const SUPABASE_URL              = Deno.env.get("SUPABASE_URL") as string;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") as string;
-const MANYCHAT_API_KEY          = Deno.env.get("MANYCHAT_API_KEY") ?? "";
-const MANYCHAT_FLOW_NS          = Deno.env.get("MANYCHAT_FLOW_NS") ?? "";
 
 const RESEND_AUDIENCE_ID = "a5efa272-2dff-4913-9676-0c17ca1760ef";
 
@@ -42,65 +44,13 @@ async function addToResendAudience(email: string, vorname: string | null): Promi
   }
 }
 
-// ─── ManyChat: find subscriber by phone number ───────────────────────────────
-async function manyChatFindByPhone(phone: string): Promise<string | null> {
-  if (!MANYCHAT_API_KEY) {
-    console.log("register-reset-participant: MANYCHAT_API_KEY not set — skipping");
-    return null;
-  }
-
-  const res = await fetch("https://api.manychat.com/whatsapp/subscribers/findByPhone", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${MANYCHAT_API_KEY}`,
-    },
-    body: JSON.stringify({ phone }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    console.warn("register-reset-participant: ManyChat findByPhone failed:", JSON.stringify(err));
-    return null;
-  }
-
-  const data = await res.json();
-  const subscriberId = data?.data?.id ?? null;
-
-  if (subscriberId) {
-    console.log("register-reset-participant: ManyChat subscriber found →", subscriberId);
-  } else {
-    console.log("register-reset-participant: ManyChat subscriber not found for phone:", phone);
-  }
-
-  return subscriberId ? String(subscriberId) : null;
-}
-
-// ─── ManyChat: trigger flow for subscriber ───────────────────────────────────
-async function manyChatSendFlow(subscriberId: string): Promise<void> {
-  if (!MANYCHAT_FLOW_NS) {
-    console.log("register-reset-participant: MANYCHAT_FLOW_NS not set — skipping sendFlow");
-    return;
-  }
-
-  const res = await fetch("https://api.manychat.com/fb/sending/sendFlow", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${MANYCHAT_API_KEY}`,
-    },
-    body: JSON.stringify({
-      subscriber_id: subscriberId,
-      flow_ns: MANYCHAT_FLOW_NS,
-    }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    console.warn("register-reset-participant: ManyChat sendFlow failed:", JSON.stringify(err));
-  } else {
-    console.log("register-reset-participant: ManyChat flow triggered →", MANYCHAT_FLOW_NS);
-  }
+// ─── Ereignisse: nur Tag und Tagesbewertung dürfen als Zusatzangabe mit ──────
+function ereignisAngaben(payload: unknown): Record<string, unknown> {
+  const p = (payload && typeof payload === "object") ? payload as Record<string, unknown> : {};
+  const out: Record<string, unknown> = {};
+  if (typeof p.day === "number") out.day = p.day;
+  if (["good", "difficult", "failed"].includes(String(p.rating))) out.rating = p.rating;
+  return out;
 }
 
 // ─── Main handler ────────────────────────────────────────────────────────────
@@ -111,7 +61,7 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const body = await req.json();
-    const { step, email, vorname, ziel, whatsapp_nummer, consent, utm, last_day_reached, signal } = body;
+    const { step, email, vorname, consent, utm, last_day_reached, signal } = body;
 
     // E-Mail ist Pflicht — außer für anonyme Events (Funnel vor dem Signup).
     if (!email && step !== "event") {
@@ -132,7 +82,6 @@ const handler = async (req: Request): Promise<Response> => {
         email: cleanEmail,
         vorname: vorname?.trim() || null,
         start_datum: today,
-        ziel: ziel ?? null,
         last_seen_at: new Date().toISOString(),
       };
       // Consent (DSGVO) — nur setzen wenn explizit übergeben
@@ -172,7 +121,7 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // ── PROGRESS: Fortschritt + Ziel serverseitig spiegeln ───────────────────
+    // ── PROGRESS: Fortschritt serverseitig spiegeln ──────────────────────────
     if (step === "progress") {
       const { data: current } = await supabase
         .from("reset_participants")
@@ -187,7 +136,6 @@ const handler = async (req: Request): Promise<Response> => {
         last_day_reached: nextDay,
         last_seen_at: new Date().toISOString(),
       };
-      if (ziel) upd.ziel = ziel;
 
       // Upsert so progress is captured even if the email never hit "register"
       // (e.g. signup race) — keyed on email.
@@ -232,45 +180,29 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // ── PROFILE: Tag-1 Startprofil speichern ─────────────────────────────────
-    if (step === "profile" && body.profile && typeof body.profile === "object") {
-      const p = body.profile as Record<string, unknown>;
-      const prow = {
-        email: cleanEmail,
-        sex: p.sex ?? null, age: p.age ?? null, height: p.height ?? null, weight: p.weight ?? null,
-        activity: p.activity ?? null, daily: p.daily ?? null, goal: p.goal ?? null, hurdle: p.hurdle ?? null,
-        baseline: p.baseline ?? {},
-        bmr: p.bmr ?? null, tdee: p.tdee ?? null,
-        cal_low: p.calLow ?? null, cal_high: p.calHigh ?? null,
-        protein_low: p.proteinLow ?? null, protein_high: p.proteinHigh ?? null,
-        meal_count: p.mealCount ?? null, main_lever: p.mainLever ?? null,
-      };
-      await supabase.from("reset_profiles")
-        .upsert(prow, { onConflict: "email", ignoreDuplicates: false })
-        .then(({ error }) => { if (error) console.warn("profile error:", error.message); });
+    // ── PROFILE: Startprofil wird nicht mehr gespeichert (bleibt auf dem Gerät) ─
+    if (step === "profile") {
       await supabase.from("reset_participants")
         .upsert({ email: cleanEmail, start_datum: today, reset_status: "active", last_seen_at: new Date().toISOString() }, { onConflict: "email", ignoreDuplicates: false })
         .then(({ error }) => { if (error) console.warn("profile participant error:", error.message); });
-      return new Response(JSON.stringify({ success: true, step: "profile" }), {
+      return new Response(JSON.stringify({ success: true, step: "profile", stored: false }), {
         status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
 
-    // ── DAY: Tagesfortschritt + Rating + Tool-Ergebnis ───────────────────────
+    // ── DAY: Tagesfortschritt + Rating ───────────────────────────────────────
     if (step === "day" && typeof body.day === "number") {
       const dayNum = Number(body.day);
       const dprow: Record<string, unknown> = {
         email: cleanEmail,
         day: dayNum,
         task_done: body.task_done === true,
-        tool_result: (body.tool_result && typeof body.tool_result === "object") ? body.tool_result : {},
       };
       // Rating kommt vom Frontend als Label ('good'|'difficult'|'failed') → auf
       // 3/2/1 mappen (numerisch für Admin-Ø; beim restore-Step zurück gemappt).
       const RMAP: Record<string, number> = { good: 3, difficult: 2, failed: 1 };
       const rNum = typeof body.rating === "number" ? body.rating : RMAP[String(body.rating)];
       if (typeof rNum === "number") dprow.rating = rNum;
-      if (body.freetext) dprow.freetext = String(body.freetext).slice(0, 2000);
       if (body.completed === true) dprow.completed_at = new Date().toISOString();
 
       await supabase.from("reset_day_progress")
@@ -304,7 +236,7 @@ const handler = async (req: Request): Promise<Response> => {
         email: cleanEmail || null,
         anon_id: body.anon_id ? String(body.anon_id).slice(0, 80) : null,
         event: ev,
-        payload: (body.payload && typeof body.payload === "object") ? body.payload : {},
+        payload: ereignisAngaben(body.payload),
       }).then(({ error }) => { if (error) console.warn("event error:", error.message); });
 
       return new Response(JSON.stringify({ success: true, step: "event", event: ev }), {
@@ -317,81 +249,29 @@ const handler = async (req: Request): Promise<Response> => {
     // hier holt sie den serverseitig erfassten Stand zurück. found=false, wenn es
     // noch keinen echten Fortschritt gibt (dann normaler Neu-Nutzer-Flow).
     if (step === "restore") {
-      const [{ data: part }, { data: profile }, { data: days }] = await Promise.all([
+      // Sicherheitsprüfung 08.12.2026: Wer nur die Adresse kennt, darf keine Gesundheitsdaten
+      // bekommen. Darum liefert restore nur noch den Ablauf (welche Tage erledigt, Bewertung),
+      // nie Ziel, Startprofil (Geschlecht, Alter, Größe, Gewicht, Kalorien), Tool-Ergebnisse
+      // oder Freitexte. reconstructState() im Client überspringt fehlende Felder.
+      const [{ data: part }, { data: days }] = await Promise.all([
         supabase.from("reset_participants")
-          .select("vorname, ziel, last_day_reached, reset_status").eq("email", cleanEmail).maybeSingle(),
-        supabase.from("reset_profiles").select("*").eq("email", cleanEmail).maybeSingle(),
+          .select("vorname, last_day_reached, reset_status").eq("email", cleanEmail).maybeSingle(),
         supabase.from("reset_day_progress")
-          .select("day, rating, tool_result, completed_at, task_done, freetext").eq("email", cleanEmail).order("day"),
+          .select("day, rating, completed_at, task_done").eq("email", cleanEmail).order("day"),
       ]);
 
-      const hasProgress = !!profile || (Array.isArray(days) && days.some((d) => d.completed_at));
+      const hasProgress = Array.isArray(days) && days.some((d) => d.completed_at);
       if (!hasProgress) {
         return new Response(JSON.stringify({ found: false }), {
           status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
         });
       }
-      return new Response(JSON.stringify({ found: true, participant: part, profile, days: days ?? [] }), {
+      return new Response(JSON.stringify({ found: true, participant: part, profile: null, days: days ?? [] }), {
         status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
 
-    // ── GOAL UPDATE: nach Onboarding ziel in DB schreiben ───────────────────
-    if (step === "update_goal" && ziel) {
-      await supabase
-        .from("reset_participants")
-        .update({ ziel })
-        .eq("email", email.toLowerCase().trim())
-        .catch((e: Error) => console.warn("register-reset-participant: ziel update error:", e.message));
-
-      return new Response(JSON.stringify({ success: true, step: "update_goal" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
-    }
-
-    // ── SCHRITT 2: WhatsApp-Nummer + ManyChat ────────────────────────────────
-    if (step === "whatsapp" && whatsapp_nummer) {
-      const cleanedNumber = whatsapp_nummer.trim();
-
-      // 1. WhatsApp-Nummer in DB speichern (upsert → geht nie verloren, auch wenn
-      //    die Signup-Zeile durch ein Timing-Race noch nicht da ist)
-      const { error: updateErr } = await supabase
-        .from("reset_participants")
-        .upsert(
-          { email: cleanEmail, start_datum: today, whatsapp_nummer: cleanedNumber, last_seen_at: new Date().toISOString() },
-          { onConflict: "email", ignoreDuplicates: false },
-        );
-
-      if (updateErr) {
-        console.warn("register-reset-participant: WhatsApp DB upsert error:", updateErr.message);
-      }
-
-      // 2. ManyChat: Subscriber per Telefonnummer suchen
-      const subscriberId = await manyChatFindByPhone(cleanedNumber).catch(e => {
-        console.error("register-reset-participant: findByPhone exception:", e);
-        return null;
-      });
-
-      if (subscriberId) {
-        // 3. subscriber_id in DB persistieren
-        await supabase
-          .from("reset_participants")
-          .update({ manychat_subscriber_id: subscriberId })
-          .eq("email", email.toLowerCase().trim())
-          .catch(console.error);
-
-        // 4. Flow triggern (nur wenn MANYCHAT_FLOW_NS gesetzt)
-        manyChatSendFlow(subscriberId).catch(console.error);
-      }
-
-      return new Response(
-        JSON.stringify({ success: true, step: "whatsapp", manychat_found: !!subscriberId }),
-        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    // step=whatsapp ohne Nummer → User hat übersprungen
+    // Alles andere (auch update_goal und whatsapp von älteren Seiten) wird verworfen.
     return new Response(JSON.stringify({ success: true, step: "skipped" }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...corsHeaders },

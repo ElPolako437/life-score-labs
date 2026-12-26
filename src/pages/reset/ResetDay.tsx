@@ -113,12 +113,10 @@ export default function ResetDay() {
 
   const handleRating = (rating: Rating) => {
     completeDay(dayNum, rating);
-    track('day_completed', { day: dayNum, rating });
-    track(`reset_day_${dayNum}_completed`, { rating });
-    recordProgress(email, dayNum, goal);
-    // Server-side capture: rating, completion + this day's tool result.
-    const toolResult = content?.toolId ? (reset.tools?.[content.toolId] ?? {}) : {};
-    recordDay(email, dayNum, { rating, task_done: true, completed: true, tool_result: toolResult });
+    track('day_completed', { day: dayNum });
+    track(`reset_day_${dayNum}_completed`);
+    recordProgress(email, dayNum);
+    recordDay(email, dayNum, { rating, task_done: true, completed: true });
     recordEvent(email, 'day_completed', { day: dayNum, rating });
     recordEvent(email, 'rating_submitted', { day: dayNum, rating });
     localStorage.setItem('caliness_just_completed', String(dayNum));

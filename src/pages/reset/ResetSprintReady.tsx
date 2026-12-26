@@ -26,22 +26,22 @@ export default function ResetSprintReady() {
 
   // Tag 7 reached: the reset is finished and the conversion fork is shown.
   useEffect(() => {
-    track('reset_finished', { goal: goal ?? null });
-    track('sprint_pitch_viewed', { goal: goal ?? null });
-    recordEvent(email, 'reset_completed', { goal: goal ?? null });
-    recordEvent(email, 'sprint_pitch_viewed', { goal: goal ?? null });
+    track('reset_finished');
+    track('sprint_pitch_viewed');
+    recordEvent(email, 'reset_completed');
+    recordEvent(email, 'sprint_pitch_viewed');
   }, [goal]);
 
   const goApp = () => {
-    track('app_cta_clicked', { goal: goal ?? null, source: 'decision_hub' });
+    track('app_cta_clicked', { source: 'decision_hub' });
     recordIntent(email, 'app_cta');
-    recordEvent(email, 'app_cta_clicked', { goal: goal ?? null });
+    recordEvent(email, 'app_cta_clicked');
     navigate('/app');
   };
   const goCoaching = () => {
-    track('coaching_cta_clicked', { goal: goal ?? null, source: 'decision_hub' });
+    track('coaching_cta_clicked', { source: 'decision_hub' });
     recordIntent(email, 'coaching_cta');
-    recordEvent(email, 'coaching_cta_clicked', { goal: goal ?? null });
+    recordEvent(email, 'coaching_cta_clicked');
     navigate('/next');
   };
 

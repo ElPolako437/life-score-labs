@@ -35,7 +35,7 @@ const Impressum = () => (
               Caliness Academy<br />
               David Gogulla<br />
               Einzelunternehmen<br />
-              Rudolf Harbig Weg 57<br />
+              Wilhelmstraße 51<br />
               48149 Münster<br />
               Deutschland
             </p>
@@ -50,7 +50,7 @@ const Impressum = () => (
             <h2 className="text-lg font-semibold text-foreground mb-3">Kontakt</h2>
             <p>
               Telefon: +49 176 85912445<br />
-              E-Mail: hi@caliness.de
+              E-Mail: team@calinessacademy.de
             </p>
           </section>
 
@@ -65,7 +65,7 @@ const Impressum = () => (
             <h2 className="text-lg font-semibold text-foreground mb-3">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
             <p>
               David Gogulla<br />
-              Rudolf Harbig Weg 57, 48149 Münster
+              Wilhelmstraße 51, 48149 Münster
             </p>
           </section>
 

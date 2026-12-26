@@ -94,7 +94,7 @@ export default function ResetCheckIn() {
     if (!localFriction.trim()) return;
     setFrictionNote(localFriction.trim());
     setFrictionSaved(true);
-    track('friction_captured', { day: dayNum, length: localFriction.trim().length });
+    track('friction_captured', { day: dayNum });
   };
 
   const handleContinue = () => {
@@ -252,7 +252,7 @@ export default function ResetCheckIn() {
             {conversionEntry.cta && (
               <button
                 onClick={() => {
-                  track('app_cta_clicked', { source: 'checkin_soft', day: dayNum, goal: goal ?? null });
+                  track('app_cta_clicked', { source: 'checkin_soft', day: dayNum });
                   recordIntent(email, 'app_waitlist_interest');
                   navigate('/app');
                 }}

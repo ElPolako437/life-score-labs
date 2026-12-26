@@ -62,7 +62,7 @@ export default function Day2Meals() {
       if (picked[slot]) selected[slot] = picked[slot]!.name;
     }
     setTool('day2', { selected, total, target, pref });
-    track('day2_meals', { picked: pickedCount, total, target, reached, pref });
+    track('day2_meals');
     setEditing(false);
   };
 

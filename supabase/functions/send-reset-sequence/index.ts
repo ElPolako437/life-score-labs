@@ -33,8 +33,12 @@ const IMPRESSUM_URL = "https://caliness-academy.de/impressum";
 const DATENSCHUTZ_URL = "https://caliness-academy.de/datenschutz";
 // Mail-Bilder über jsDelivr (GitHub-CDN, fester Commit) — unabhängig vom Lovable-Deploy,
 // damit Logo + Coach-Avatare immer laden (Repo ist öffentlich). Commit-Pin = unveränderlich.
-const IMG_CDN = "https://cdn.jsdelivr.net/gh/ElPolako437/life-score-labs@9797251/public/images";
+// Commit-Pin: muss auf einen Stand zeigen, der ALLE hier genutzten Bilder enthält
+// (Logo, David/Sarah, CALI). jsDelivr cached pro Commit — Pin nach Bild-Änderungen
+// hochziehen, sonst liefert das CDN 404.
+const IMG_CDN = "https://cdn.jsdelivr.net/gh/ElPolako437/life-score-labs@af21ce6/public/images";
 const LOGO_URL = `${IMG_CDN}/caliness-logo-dark.png`;
+const CALI_URL = `${IMG_CDN}/cali/cali-head.png`;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -182,6 +186,35 @@ function cta(label: string, url: string): string {
     </td></tr></table>`;
 }
 
+/**
+ * CALI neben einem Text — dezent, für beiläufige App-Erwähnungen im Fließtext.
+ * Tabellen-Layout, damit es auch in Outlook sauber sitzt.
+ */
+function caliNote(text: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px;">
+    <tr>
+      <td width="52" valign="middle">
+        <img src="${CALI_URL}" width="44" alt="CALI" style="display:block;width:44px;max-width:44px;height:auto;border:0;outline:none;text-decoration:none;" />
+      </td>
+      <td valign="middle" style="padding-left:12px;font-family:${C.font};font-size:13px;color:${C.muted};line-height:1.6;">${text}</td>
+    </tr>
+  </table>`;
+}
+
+/**
+ * CALI prominent — für den App-Block, wo die App der beworbene nächste Schritt ist.
+ * Bild über der Überschrift, mittig, mit weichem Rahmen.
+ */
+function caliFeature(title: string, text: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${C.surface}" style="background:${C.surface};border:1px solid ${C.borderAccent};border-radius:16px;margin:0 0 8px;">
+    <tr><td align="center" style="padding:22px 22px 20px;">
+      <img src="${CALI_URL}" width="96" alt="CALI, dein Begleiter in der CALINESS App" style="display:block;width:96px;max-width:96px;height:auto;border:0;outline:none;text-decoration:none;margin:0 auto 12px;" />
+      <p style="font-family:${C.font};font-size:17px;font-weight:700;color:${C.text};margin:0 0 8px;letter-spacing:-0.2px;">${title}</p>
+      <p style="font-family:${C.font};font-size:14px;color:${C.textSec};margin:0;line-height:1.65;">${text}</p>
+    </td></tr>
+  </table>`;
+}
+
 function checkRow(text: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:11px;">
     <tr>
@@ -314,8 +347,8 @@ const SEQUENCE: EmailDef[] = [
           checkRow("Eine proteinreiche Option vorbereiten, die du magst und im Haus hast."),
           cta("Tag 2 im Reset öffnen", `${RESET_URL}/day/2`),
           divider(),
-          body(
-            `<span style="font-size:13px;color:${C.muted};">In der <strong>CALINESS App</strong> kommen diese Vorschläge täglich automatisch — abgestimmt auf das, was du magst. Aber dazu später mehr.</span>`
+          caliNote(
+            `Das ist <strong style="color:${C.textSec};">CALI</strong>. In der <strong style="color:${C.textSec};">CALINESS App</strong> kommen diese Vorschläge täglich automatisch — abgestimmt auf das, was du magst. Aber dazu später mehr.`
           ),
         ].join(""),
         unsub
@@ -437,20 +470,21 @@ const SEQUENCE: EmailDef[] = [
             `Das ziehen die wenigsten durch. Du kennst jetzt deinen Startpunkt, deine Stellschrauben und dein Wochengerüst. Die ehrliche Frage ist: Was passiert in den nächsten Wochen, wenn der Alltag zurückkommt?`
           ),
           body(
-            `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach — und dafür gibt es zwei Wege. Beide bauen auf deinen 7 Tagen auf, keiner fängt bei null an.`
+            `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach — wenn aus den 7 Tagen ein Alltag wird. Genau dafür bauen wir gerade CALI.`
           ),
           divider(),
-          body(`<strong>Weg 1 — selbstständig mit der CALINESS App</strong>`),
-          body(
-            `Für Selbststarter, die täglich Klarheit, Struktur und einen KI-Coach in der Tasche wollen. Dein Reset-Profil wird zum lebenden Dashboard — Plan, Auswertung und Fortschritt, jede Woche neu justiert.`
+          caliFeature(
+            "Dein nächster Schritt: CALI",
+            `CALI ist dein Begleiter in der CALINESS App: täglich Klarheit, Struktur und ein Coach in der Tasche. Dein Reset-Profil wird zum lebenden Dashboard — Plan, Auswertung und Fortschritt, jede Woche neu justiert. Start im Dezember, wer auf der Liste steht, bekommt den Gründerpreis.`
           ),
           cta("Frühzugang zur App sichern", APP_TRIAL_URL),
           divider(),
-          body(`<strong>Weg 2 — begleitet mit dem Coaching</strong>`),
+          // Coaching bewusst zurückgestuft (wie auf der Reset-Seite): kein
+          // gleichwertiger zweiter Weg mehr, sondern ein ruhiger Textlink für
+          // die, die nicht bis Dezember warten wollen.
           body(
-            `Für Menschen, die persönliche Strategie, Accountability und individuelle Umsetzung wollen. In einem kostenlosen Strategiegespräch (30 Min) schauen David & Sarah sich dein Ergebnis an und bauen mit dir einen konkreten Plan.`
+            `<span style="font-size:13px;color:${C.muted};">Du willst nicht bis Dezember warten? David &amp; Sarah begleiten pro Zeitraum nur wenige Leute persönlich — <a href="${COACHING_URL}" target="_blank" style="color:${C.accent};text-decoration:underline;">hier kannst du ein Gespräch anfragen</a>.</span>`
           ),
-          cta("Strategiegespräch buchen", COACHING_URL),
           divider(),
           body(
             `<span style="font-size:13px;color:${C.muted};">Kein Druck. Wenn der Reset dir gereicht hat, ist das völlig okay — du hast echt etwas über deinen Körper gelernt. Das gehört dir, egal wie es weitergeht.</span>`
@@ -518,7 +552,7 @@ async function sendIfNotSent(
     return false;
   }
 
-  const name = subscriber.name || "du";
+  const name = sauberName(subscriber.name) || "du";
   const unsubUrl = `${UNSUBSCRIBE_BASE}?action=unsubscribe&email=${encodeURIComponent(subscriber.email)}`;
   const subject = emailDef.subject(name);
   const html = emailDef.html(name, unsubUrl);
@@ -544,6 +578,18 @@ async function sendIfNotSent(
 // ═══════════════════════════════════════════════════════════════════════════
 // HANDLERS
 // ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Sicherheitsprüfung 08.12.2026: Der Name kommt ungeprüft vom Client und landet in Betreff
+ * und HTML der Mails. Erlaubt sind nur Buchstaben, Leerzeichen, Apostroph und Bindestrich (kein Punkt, sonst
+ * verlinken Mailprogramme Domainnamen),
+ * höchstens 40 Zeichen. So lassen sich weder HTML noch Links oder lange Lockvogel-Texte einschleusen.
+ */
+export function sauberName(roh: unknown): string | null {
+  if (typeof roh !== "string") return null;
+  const n = roh.normalize("NFC").replace(/[^\p{L}\p{M} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+  return n.length > 0 ? n : null;
+}
 
 async function handleSignup(
   supabase: ReturnType<typeof createClient>,
@@ -584,7 +630,7 @@ async function handleSignup(
   const { error: subErr } = await supabase
     .from("reset_subscribers")
     .upsert(
-      { email: cleanEmail, name: name?.trim() || null, source: keepSource },
+      { email: cleanEmail, name: sauberName(name), source: keepSource },
       { onConflict: "email" }
     );
 
@@ -712,21 +758,8 @@ serve(async (req: Request): Promise<Response> => {
       return handleCron(supabase);
     }
 
-    // Preview: send one specific mail to one explicit address (no idempotency log).
-    // Used to review the design; harmless since it only targets the given email.
-    if (body.trigger === "preview" && body.email) {
-      const def = SEQUENCE.find((e) => e.type === body.type) ?? SEQUENCE[0];
-      const name = (body.name || "David").trim();
-      const unsubUrl = `${UNSUBSCRIBE_BASE}?action=unsubscribe&email=${encodeURIComponent(body.email)}`;
-      const r = await sendViaBre({ email: body.email, name }, `[Preview] ${def.subject(name)}`, def.html(name, unsubUrl));
-      return new Response(
-        JSON.stringify({ success: !r.error, type: def.type, error: r.error ?? null }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
     return new Response(
-      JSON.stringify({ error: 'Unknown trigger. Use "reset_signup", "cron" or "preview".' }),
+      JSON.stringify({ error: 'Unknown trigger. Use "reset_signup" or "cron".' }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {

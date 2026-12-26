@@ -43,7 +43,7 @@ export const CookieConsent = () => {
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Technisch notwendige Cookies brauchen wir für die Funktion der Seite — die laufen immer.
                 Mit <span className="text-foreground/80 font-medium">„Alle akzeptieren"</span> erlaubst du
-                zusätzlich anonyme Analyse-Cookies (PostHog), mit denen wir den Reset verbessern. Mit
+                zusätzlich Analyse-Cookies (PostHog), mit denen wir den Reset verbessern. Dein Name und deine E-Mail gehen nicht dorthin. Mit
                 {" "}<span className="text-foreground/80 font-medium">„Nur notwendige"</span> bleibt das aus.
                 Mehr in der{" "}
                 <Link to="/datenschutz" className="text-primary hover:underline">

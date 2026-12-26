@@ -75,16 +75,14 @@ export default function ResetOnboarding() {
   const handleHurdleSelect = (hurdle: Hurdle) => {
     setSelectedHurdle(hurdle);
     setHurdle(hurdle);
-    track('onboarding_complete', { goal: selectedGoal, hurdle });
+    track('onboarding_complete');
     setTimeout(() => setStep(2), 160);
   };
 
   const handleBaselineSubmit = () => {
     setBaseline(baselineValues as any);
-    track('baseline_captured', baselineValues);
-    // Mirror the chosen goal server-side (so the lead record carries intent even
-    // before day 1 is completed).
-    recordProgress(email, 0, selectedGoal);
+    track('baseline_captured');
+    recordProgress(email, 0);
     navigate('/focus');
   };
 

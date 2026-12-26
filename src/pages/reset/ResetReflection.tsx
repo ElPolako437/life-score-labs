@@ -34,7 +34,7 @@ export default function ResetReflection() {
       hardest,
     };
     setReflection(data);
-    track('reflection_submitted', { ...values, hardest, easiest });
+    track('reflection_submitted');
     navigate('/sprint-ready');
   };
 

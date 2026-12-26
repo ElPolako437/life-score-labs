@@ -18,12 +18,13 @@ export default function ResetWelcome() {
   const [consentGiven, setConsentGiven] = useState(false);
   const [consentError, setConsentError] = useState(false);
   const [checking, setChecking] = useState(false);
-  const hasProgress = goal !== null;
+  // Nach dem Wiederherstellen fehlt das Ziel (liegt nur auf dem ersten Gerät), der Tag ist aber da.
+  const hasProgress = goal !== null || currentDay > 1;
   const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 
   // First touchpoint of the funnel — fires once per landing.
   useEffect(() => {
-    track('reset_viewed', { returning: goal !== null });
+    track('reset_viewed', { returning: hasProgress });
   }, []);
 
   const handleStart = async () => {
@@ -42,7 +43,7 @@ export default function ResetWelcome() {
     if (localName.trim()) setName(localName.trim());
     if (emailVal) {
       setEmail(emailVal);
-      captureLead(emailVal, localName);
+      captureLead(localName);
       triggerResetSignup(emailVal, localName);
       // Server-side participant: consent (soft opt-in via disclosure) + UTM attribution
       recordSignup(emailVal, localName.trim() || null, true);
