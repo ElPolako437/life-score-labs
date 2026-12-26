@@ -79,8 +79,8 @@ export default function ResetCheckIn() {
     }
   }, []);
 
-  // Mid-Funnel-CTA führt jetzt auf die CALI-Warteliste (/app) statt in den
-  // Coaching-Chat — die App ist der beworbene nächste Schritt bis Dezember.
+  // Mid-Funnel-CTA führt auf die App-Seite (/app) statt in den Coaching-Chat:
+  // Die App ist der beworbene nächste Schritt.
 
   const conversionEntry = SOFT_CONVERSION[dayNum];
   const retentionHook = RETENTION_HOOKS[dayNum];
@@ -258,7 +258,7 @@ export default function ResetCheckIn() {
                 }}
                 className="mt-3 flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary transition-colors"
               >
-                CALI-Warteliste ansehen <ArrowRight className="w-3 h-3" />
+                Die App CALI ansehen <ArrowRight className="w-3 h-3" />
               </button>
             )}
           </div>

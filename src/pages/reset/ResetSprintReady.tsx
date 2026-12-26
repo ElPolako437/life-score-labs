@@ -163,11 +163,11 @@ export default function ResetSprintReady() {
         <div className="mb-2 text-left">
           <p className="font-outfit text-lg font-bold text-foreground mb-1">Wie willst du weitermachen?</p>
           <p className="text-sm text-muted-foreground/70 leading-relaxed mb-5">
-            Zwei Wege. Beide bauen auf deinen 7 Tagen auf — keiner fängt bei null an.
+            Zwei Wege. Beide knüpfen an das an, was du in den 7 Tagen gelernt hast.
           </p>
         </div>
 
-        {/* Haupt-Weg — CALINESS App / Warteliste */}
+        {/* Haupt-Weg: die App CALI */}
         <button
           onClick={goApp}
           className="w-full text-left p-5 rounded-2xl border border-primary/40 bg-primary/[0.06] hover:border-primary/60 hover:bg-primary/[0.09] transition-all duration-200 active:scale-[0.99] mb-4 group"
@@ -179,14 +179,14 @@ export default function ResetSprintReady() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-[10px] uppercase tracking-widest text-primary/60 font-semibold">Dein nächster Schritt</p>
-                <span className="text-[10px] text-primary/70 font-medium">Dezember · Gründerpreis</span>
+                <span className="text-[10px] text-primary/70 font-medium">Kostenlos nutzbar</span>
               </div>
-              <p className="text-base font-bold text-foreground mb-1">Die CALINESS App mit CALI</p>
+              <p className="text-base font-bold text-foreground mb-1">Die App CALI</p>
               <p className="text-xs text-muted-foreground/75 leading-relaxed">
-                Dein täglicher Longevity-Coach. Auswertung, Plan und Fortschritt — passt sich jeden Tag an deine echten Daten an. Start im Dezember, Beta-Zugang schon vorher.
+                Dein KI-Coach für Essen, Bewegung, Schlaf und Stress. Jeden Tag ein Schritt, der zu deinem Check-in passt.
               </p>
               <p className="text-sm text-primary font-semibold mt-2.5 flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
-                Auf die Warteliste <ArrowRight className="w-3.5 h-3.5" />
+                App ansehen <ArrowRight className="w-3.5 h-3.5" />
               </p>
             </div>
           </div>
@@ -197,7 +197,7 @@ export default function ResetSprintReady() {
           onClick={goCoaching}
           className="w-full text-center mb-6 text-xs text-muted-foreground/55 hover:text-muted-foreground/80 transition-colors"
         >
-          Du willst nicht bis Dezember warten?{' '}
+          Lieber persönlich begleitet?{' '}
           <span className="text-primary/80 underline underline-offset-2">Persönliche Begleitung ansehen</span>
         </button>
 
