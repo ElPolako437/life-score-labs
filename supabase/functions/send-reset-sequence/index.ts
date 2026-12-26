@@ -25,8 +25,9 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SENDER = { name: "CALI von CALINESS", email: "team@calinessacademy.de" };
 
 const RESET_URL = "https://life-score-labs.lovable.app";
-// App ist noch nicht live — URL führt zur Warteliste / Early Access.
-const APP_TRIAL_URL = "https://caliness-academy.de/app";
+// Dauerhafte Ladeadresse der App: iPhone in den App Store, Android zu Google Play, sobald
+// die App dort frei ist (bis dahin ein Hinweis). Das Ziel wird in der App-Website gepflegt.
+const APP_LADEN_URL = "https://cali.caliness-academy.de/laden";
 const COACHING_URL = "https://calendly.com/team-calinessacademy/new-meeting";
 const UNSUBSCRIBE_BASE = `${SUPABASE_URL}/functions/v1/send-reset-sequence`;
 const IMPRESSUM_URL = "https://caliness-academy.de/impressum";
@@ -459,35 +460,38 @@ const SEQUENCE: EmailDef[] = [
   // ─── DAY 7: Auswertung + zwei Wege (App / Coaching) ───────────────────
   {
     type: "reset_day7",
-    subject: (name) => `${name}, dein Reset ist durch — so geht's weiter`,
+    subject: (name) => `${name}, dein Reset ist durch: So geht es weiter`,
     html: (name, unsub) =>
       shell(
-        "7 Tage geschafft. Jetzt entscheidet sich, ob es bleibt.",
+        "Sieben Tage Reset. Jetzt geht es darum, was davon bleibt.",
         [
           badge("Tag 7 · Auswertung"),
-          headline(`${name}, du hast es durchgezogen.`),
+          headline(`${name}, dein Reset ist durch.`),
           body(
-            `Das ziehen die wenigsten durch. Du kennst jetzt deinen Startpunkt, deine Stellschrauben und dein Wochengerüst. Die ehrliche Frage ist: Was passiert in den nächsten Wochen, wenn der Alltag zurückkommt?`
+            `Du kennst jetzt deinen Startpunkt, deine Stellschrauben und dein Wochengerüst. Die ehrliche Frage ist: Was passiert in den nächsten Wochen, wenn der Alltag zurückkommt?`
           ),
           body(
-            `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach — wenn aus den 7 Tagen ein Alltag wird. Genau dafür bauen wir gerade CALI.`
+            `Ein Reset zeigt dir <em>was</em> funktioniert. Veränderung entsteht danach, wenn aus den 7 Tagen ein Alltag wird. Genau dafür gibt es jetzt unsere App CALI.`
           ),
           divider(),
           caliFeature(
             "Dein nächster Schritt: CALI",
-            `CALI ist dein Begleiter in der CALINESS App: täglich Klarheit, Struktur und ein Coach in der Tasche. Dein Reset-Profil wird zum lebenden Dashboard — Plan, Auswertung und Fortschritt, jede Woche neu justiert. Start im Dezember, wer auf der Liste steht, bekommt den Gründerpreis.`
+            `CALI ist dein KI-Coach für Essen, Bewegung, Schlaf und Stress. Du hältst fest, was du tust, und CALI zeigt dir deinen nächsten Schritt für heute. Die App ist kostenlos nutzbar. Wer mehr möchte, kann CALI Premium dazubuchen.`
           ),
-          cta("Frühzugang zur App sichern", APP_TRIAL_URL),
+          cta("CALI kostenlos laden", APP_LADEN_URL),
+          body(
+            `<span style="font-size:13px;color:${C.muted};">Aktuell gibt es CALI fürs iPhone, Android ist in Arbeit. Deine Körperwerte und dein Ziel aus dem Reset werden nicht übernommen. In der App legst du dein Ziel neu im Gespräch mit CALI fest.</span>`
+          ),
           divider(),
           // Coaching bewusst zurückgestuft (wie auf der Reset-Seite): kein
           // gleichwertiger zweiter Weg mehr, sondern ein ruhiger Textlink für
-          // die, die nicht bis Dezember warten wollen.
+          // die, die lieber mit Menschen arbeiten.
           body(
-            `<span style="font-size:13px;color:${C.muted};">Du willst nicht bis Dezember warten? David &amp; Sarah begleiten pro Zeitraum nur wenige Leute persönlich — <a href="${COACHING_URL}" target="_blank" style="color:${C.accent};text-decoration:underline;">hier kannst du ein Gespräch anfragen</a>.</span>`
+            `<span style="font-size:13px;color:${C.muted};">Du möchtest lieber persönlich begleitet werden? Bei David &amp; Sarah <a href="${COACHING_URL}" target="_blank" style="color:${C.accent};text-decoration:underline;">kannst du ein Gespräch anfragen</a>.</span>`
           ),
           divider(),
           body(
-            `<span style="font-size:13px;color:${C.muted};">Kein Druck. Wenn der Reset dir gereicht hat, ist das völlig okay — du hast echt etwas über deinen Körper gelernt. Das gehört dir, egal wie es weitergeht.</span>`
+            `<span style="font-size:13px;color:${C.muted};">Kein Druck. Wenn der Reset dir gereicht hat, ist das völlig okay. Was du über deinen Körper gelernt hast, gehört dir, egal wie es weitergeht.</span>`
           ),
         ].join(""),
         unsub
