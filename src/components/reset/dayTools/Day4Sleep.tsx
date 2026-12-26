@@ -36,7 +36,7 @@ export default function Day4Sleep() {
     if (!allAnswered) return;
     const screw = computeSleepScrew(answers);
     setTool('day4', { answers, screw, score });
-    track('day4_sleep', { screw, score });
+    track('day4_sleep');
     setEditing(false);
   };
 

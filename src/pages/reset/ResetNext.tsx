@@ -148,15 +148,15 @@ export default function ResetNext() {
   const ctaLabel = goal ? GOAL_CTA[goal] : 'Jetzt Caliness-Sprint anfragen';
 
   const handleCta = (channel: 'instagram' | 'whatsapp') => {
-    track('sprint_cta_clicked', { channel, goal: goal ?? null });
-    track('coaching_cta_clicked', { channel, goal: goal ?? null, source: 'next_page' });
-    if (channel === 'whatsapp') track('whatsapp_clicked', { context: 'sprint_pitch', goal: goal ?? null });
+    track('sprint_cta_clicked', { channel });
+    track('coaching_cta_clicked', { channel, source: 'next_page' });
+    if (channel === 'whatsapp') track('whatsapp_clicked', { context: 'sprint_pitch' });
     recordIntent(email, channel === 'whatsapp' ? 'coaching_whatsapp' : 'coaching_instagram');
     window.open(channel === 'instagram' ? instagramUrl : whatsappUrl, '_blank');
   };
 
   const handleBooking = () => {
-    track('coaching_cta_clicked', { channel: 'calendly', goal: goal ?? null, source: 'next_calendly' });
+    track('coaching_cta_clicked', { channel: 'calendly', source: 'next_calendly' });
     recordIntent(email, 'coaching_calendly');
     window.open(CALENDLY_URL, '_blank');
   };

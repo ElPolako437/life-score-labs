@@ -54,7 +54,7 @@ export default function Day6WeekBuilder() {
     if (!selected.length) return;
     const plan = buildWeekStructure((profile as StartProfile) ?? null, goal, selected);
     setTool('day6', plan);
-    track('day6_week', { trainingDays: selected.length, momentum });
+    track('day6_week');
     setEditing(false);
   };
 

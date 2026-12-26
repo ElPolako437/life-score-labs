@@ -35,11 +35,11 @@ export default function ResetApp() {
   const [joined, setJoined] = useState(false);
 
   useEffect(() => {
-    track('app_path_viewed', { goal: goal ?? null });
+    track('app_path_viewed');
   }, [goal]);
 
   const handleWaitlist = () => {
-    track('app_cta_clicked', { goal: goal ?? null, source: 'app_page' });
+    track('app_cta_clicked', { source: 'app_page' });
     recordIntent(email, 'app_waitlist');
     window.open(APP_WAITLIST_URL, '_blank', 'noopener,noreferrer');
     setJoined(true);
@@ -160,7 +160,7 @@ export default function ResetApp() {
 
         {/* Soft cross-link to guided path */}
         <button
-          onClick={() => { track('coaching_cta_clicked', { goal: goal ?? null, source: 'app_page' }); recordIntent(email, 'coaching_cta'); navigate('/next'); }}
+          onClick={() => { track('coaching_cta_clicked', { source: 'app_page' }); recordIntent(email, 'coaching_cta'); navigate('/next'); }}
           className="mt-8 w-full text-center text-sm text-muted-foreground/55 hover:text-muted-foreground/80 transition-colors"
         >
           Lieber persönlich begleitet? <span className="text-primary/80">Coaching ansehen →</span>

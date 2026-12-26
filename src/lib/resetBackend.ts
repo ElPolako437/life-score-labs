@@ -9,6 +9,7 @@
  */
 
 import { readAttribution } from './attribution';
+import { fuerProtokoll } from './erlaubteAngaben';
 
 const FUNCTIONS_URL = 'https://zlmldahbtrwbemndclwm.supabase.co/functions/v1';
 
@@ -88,10 +89,10 @@ export function recordSignup(email: string, vorname: string | null, consent: boo
   });
 }
 
-/** Mirror funnel progress (highest day reached) + optionally the goal. */
-export function recordProgress(email: string | null, lastDay: number, ziel?: string | null): void {
+/** Mirror funnel progress (highest day reached). */
+export function recordProgress(email: string | null, lastDay: number): void {
   if (!email?.trim()) return;
-  invoke({ step: 'progress', email, last_day_reached: lastDay, ziel: ziel ?? null });
+  invoke({ step: 'progress', email, last_day_reached: lastDay });
 }
 
 /** Append a high-intent signal (app_cta | coaching_cta | whatsapp | ...). */
@@ -100,17 +101,11 @@ export function recordIntent(email: string | null, signal: string): void {
   invoke({ step: 'intent', email, signal });
 }
 
-/** Persist the Tag-1 start profile (BMR/TDEE/kcal/Protein/Haupthebel …). */
-export function recordProfile(email: string | null, profile: Record<string, unknown>): void {
-  if (!email?.trim()) return;
-  invoke({ step: 'profile', email, profile });
-}
-
-/** Persist a day's progress: rating, task-done, completion + the tool result. */
+/** Persist a day's progress: rating, task-done, completion. Ergebnisse und Notizen bleiben auf dem Gerät. */
 export function recordDay(
   email: string | null,
   day: number,
-  data: { rating?: number | null; task_done?: boolean; completed?: boolean; tool_result?: unknown; freetext?: string | null },
+  data: { rating?: number | null; task_done?: boolean; completed?: boolean },
 ): void {
   if (!email?.trim()) return;
   invoke({ step: 'day', email, day, ...data });
@@ -118,19 +113,12 @@ export function recordDay(
 
 /** Owned funnel/CTA event log. Works anonymously (vor Signup) via anon_id. */
 export function recordEvent(email: string | null, event: string, payload?: Record<string, unknown>): void {
-  invoke({ step: 'event', email: email?.trim() || null, event, payload: payload ?? {}, anon_id: getAnonId() });
-}
-
-/** Save the participant's WhatsApp/phone number → reset_participants.whatsapp_nummer. */
-export function recordWhatsapp(email: string | null, phone: string): void {
-  if (!email?.trim() || !phone?.trim()) return;
-  invoke({ step: 'whatsapp', email, whatsapp_nummer: phone.trim() });
+  invoke({ step: 'event', email: email?.trim() || null, event, payload: fuerProtokoll(payload), anon_id: getAnonId() });
 }
 
 export interface RestorePayload {
   found: boolean;
-  participant?: { vorname: string | null; ziel: string | null; last_day_reached: number | null; reset_status: string | null };
-  profile?: Record<string, unknown> | null;
+  participant?: { vorname: string | null; last_day_reached: number | null; reset_status: string | null };
   days?: Record<string, unknown>[];
 }
 

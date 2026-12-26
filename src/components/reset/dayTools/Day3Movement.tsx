@@ -46,7 +46,7 @@ export default function Day3Movement() {
   const handleSave = () => {
     if (!dayType) return;
     setTool('day3', { dayType, target, stepTarget: target, picked, total, walkMin: movement?.walkMin ?? 10 });
-    track('day3_movement', { dayType, target, total, reached, blocks: picked.length });
+    track('day3_movement');
     setEditing(false);
   };
 

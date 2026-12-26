@@ -1,5 +1,6 @@
 import posthog from 'posthog-js';
 import { getResetSource } from './attribution';
+import { fuerAnalyse } from './erlaubteAngaben';
 
 const CONSENT_KEY = 'caliness_cookie_consent';
 /** Consent expires after ~6 months → the banner re-asks (DSGVO-konforme Erneuerung). */
@@ -49,6 +50,8 @@ export function needsConsentDecision(): boolean {
  */
 function enablePersistedAnalytics(): void {
   posthog.set_config({ persistence: 'localStorage+cookie' });
+  // Früher wurde die E-Mail als Kennung gespeichert. Wer so wiederkommt, bekommt eine neue Zufallskennung.
+  if (String(posthog.get_distinct_id?.() ?? '').includes('@')) posthog.reset(true);
   posthog.opt_in_capturing();
 }
 
@@ -63,6 +66,10 @@ posthog.init('phc_yx1VeXfZ38hsx3K49MrYHYhXPhQZZG19kg2wLxKCsjgK', {
   api_host: 'https://eu.i.posthog.com',
   ui_host: 'https://eu.posthog.com',
   capture_pageview: false,
+  // Sonst schickt PostHog jeden Klick samt Knopftext, also auch Ziel, Hürde und Geschlecht.
+  autocapture: false,
+  capture_dead_clicks: false,
+  capture_heatmaps: false,
   disable_session_recording: true,
   respect_dnt: true,
   persistence: 'memory',
@@ -74,7 +81,7 @@ posthog.init('phc_yx1VeXfZ38hsx3K49MrYHYhXPhQZZG19kg2wLxKCsjgK', {
 
 /**
  * Records the user's cookie/analytics choice and flips PostHog accordingly.
- * Call from the consent banner. While denied, all track()/identify calls below
+ * Call from the consent banner. While denied, all track() calls below
  * are silent no-ops (PostHog stays opted out, in-memory only — no persistence).
  */
 export function setAnalyticsConsent(granted: boolean): void {
@@ -87,61 +94,21 @@ export function setAnalyticsConsent(granted: boolean): void {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Event catalogue — every funnel step that matters for conversion analysis
-//
-// ACQUISITION
-//   reset_started          { hasName, hasEmail }
-//   reset_resumed          { hasName }
-//
-// ONBOARDING
-//   goal_selected          { goal }
-//   hurdle_selected        { hurdle, goal }
-//
-// RETENTION — daily loop
-//   day_started            { day, goal, hurdle }
-//   task_completed         { day, goal, taskIndex, completedCount }
-//   day_completed          { day, goal, rating }
-//   checkin_viewed         { day, goal }
-//   wa_reminder_clicked    { day }
-//   install_prompt_shown   { trigger }          e.g. "day1_checkin" | "streak_d3"
-//   app_installed          {}
-//
-// CONVERSION
-//   reflection_submitted   { energy, sleep, calm, eating, body, hardest, easiest }
-//   sprint_cta_clicked     { channel, goal }    "instagram" | "whatsapp"
-//   result_shared          {}
-// ---------------------------------------------------------------------------
-
 /**
  * Drop-in replacement for the old localStorage-only track().
- * All existing call-sites work without any changes.
+ * Sendet nur Angaben von der Erlaubt-Liste (erlaubteAngaben.ts), nie Eingaben des Nutzers.
  */
 export function track(event: string, properties?: Record<string, unknown>): void {
   try {
-    posthog.capture(event, properties ?? {});
+    posthog.capture(event, fuerAnalyse(properties));
   } catch {
     // analytics must never crash the app
   }
 }
 
-/**
- * Identify a lead by email so PostHog can link all their events
- * to a single person profile.
- */
-export async function captureLead(email: string, name?: string | null): Promise<void> {
-  if (!email.trim()) return;
-  try {
-    posthog.identify(email.trim().toLowerCase(), {
-      email: email.trim().toLowerCase(),
-      name: name?.trim() || undefined,
-    });
-    posthog.capture('lead_captured', {
-      has_name: !!name?.trim(),
-    });
-  } catch {
-    // fail silently
-  }
+/** Anmeldung zählen, ohne E-Mail und Namen: Beides darf nicht an PostHog gehen. */
+export function captureLead(name?: string | null): void {
+  track('lead_captured', { has_name: !!name?.trim() });
 }
 
 const SUPABASE_FUNCTIONS_URL = 'https://zlmldahbtrwbemndclwm.supabase.co/functions/v1';

@@ -7,7 +7,7 @@ import NumberField from '@/components/reset/NumberField';
 import StatReveal from '@/components/reset/StatReveal';
 import SprintHint from '@/components/reset/SprintHint';
 import { track } from '@/lib/analytics';
-import { recordProfile, recordEvent } from '@/lib/resetBackend';
+import { recordEvent } from '@/lib/resetBackend';
 
 const ACTIVITY_OPTS: { value: Activity; label: string; hint: string }[] = [
   { value: 'low', label: 'Wenig', hint: '0–1× Sport' },
@@ -48,10 +48,9 @@ export default function Day1Calculator() {
     };
     const p = buildStartProfile(inputs, goal, hurdle, baseline);
     setProfile(p);
-    track('profile_computed', { goal, activity: activity!, daily: daily!, lever: p.mainLever });
-    // Server-side capture: full Tag-1 profile + goal/hurdle/baseline context.
-    recordProfile(email, { ...p, goal, hurdle, baseline });
-    recordEvent(email, 'profile_calculated', { lever: p.mainLever, goal });
+    // Nur dass gerechnet wurde. Die Werte selbst bleiben auf dem Gerät.
+    track('profile_computed');
+    recordEvent(email, 'profile_calculated');
     setEditing(false);
   };
 

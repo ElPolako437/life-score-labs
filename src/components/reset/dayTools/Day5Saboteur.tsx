@@ -53,7 +53,7 @@ export default function Day5Saboteur() {
       if (r === 'difficult' || r === 'failed') struggleDays++;
     }
     const saboteur = computeSaboteur({ hurdle, baseline, sleepIssue, struggleDays, kippt, energy });
-    track('day5_saboteur', { saboteur });
+    track('day5_saboteur');
 
     if (reduce) {
       setTool('day5', { saboteur, kippt, energy });
